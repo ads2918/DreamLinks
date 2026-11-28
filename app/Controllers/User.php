@@ -65,14 +65,30 @@ class User extends BaseController
 		return redirect()->to('admin/users');
 	}
 	
+	/** Switches an account off: it can't log in, its app sign-ins end, and its dreams and profile disappear. */
+	public function admin_user_disable($user_id){
+		$user_id = (int) $user_id;
+		if ($user_id === (int) $this->session->user_id) {
+			session()->setFlashdata('error', 'You can\'t disable your own account.');
+			return redirect()->to('admin/users');
+		}
+		// the query builder, since 'deleted' is kept out of UserModel's allowedFields on purpose
+		db_connect()->table('users')->where('id', $user_id)->update(['deleted' => 1]);
+		db_connect()->table('api_tokens')->where('user_id', $user_id)->delete();
+		return redirect()->to('admin/users');
+	}
+
+	public function admin_user_enable($user_id){
+		db_connect()->table('users')->where('id', (int) $user_id)->update(['deleted' => 0]);
+		return redirect()->to('admin/users');
+	}
+
 	public function admin_users(){
 		$data['title'] = 'admin';
 		$user_model = model(UserModel::class);
-		$pending_user_list = $user_model->get_pending();
-		$active_user_list = $user_model->get_active();
-		$pending_user_list = $user_model->get_pending();
-		$data['active_user_list'] = $active_user_list;
-		$data['pending_user_list'] = $pending_user_list;
+		$data['active_user_list'] = $user_model->get_active();
+		$data['pending_user_list'] = $user_model->get_pending();
+		$data['disabled_user_list'] = $user_model->get_disabled();
 		$data['page_js'] = 'admin-users.js';
 		return view('templates/header', $data)
 			   . view('admin/users',$data)
@@ -552,7 +568,7 @@ class User extends BaseController
 		$data = $this->request->getPost(['email', 'current_password','email','new_password','username','profile_image','bio','ai_analysis_enabled','default_dream_visibility','reminder_enabled','reminder_hour','timezone']);
 
         if (!$this->validateData($data, [
-			'new_password'  => 'max_length[30]',
+			'new_password'  => 'permit_empty|min_length[8]|max_length[30]',
 			'email'  => 'required|max_length[50]|valid_email|min_length[10]|is_unique[users.email,id,'. $session->user_id .']',
 			'username'  => 'max_length[50]|min_length[4]|is_unique[users.username,id,'. $session->user_id .']',
 			'bio' => 'max_length[200]|min_length[1]',

@@ -22,6 +22,10 @@ class Contact extends BaseController {
         ])) {
             return $this->index();
         }
+        // a handful an hour per address keeps bots from filling the inbox
+        if (! service('throttler')->check('contact-' . md5($this->request->getIPAddress()), 5, HOUR)) {
+            return redirect()->back()->with('error', 'Too many messages from here. Try again in an hour.');
+        }
 
         // Send from our own address (Gmail rejects spoofed senders); replies go to the visitor.
         $name = $this->request->getPost('name');

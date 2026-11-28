@@ -17,11 +17,12 @@ class UserReset extends BaseController {
     // STEP 2: Process the Email and Send the Link
     public function sendResetLink() {
 		if(!$this->session->user_id){
-			$email = $this->request->getPost('email');
+			$email = (string) $this->request->getPost('email');
 			$model = model(UserModel::class);
-			$user  = $model->where('email', $email)->first();
+			$user  = $email !== '' ? $model->where('email', $email)->first() : null;
 
-			if ($user) {
+			// a few a minute per address, so the form can't be used to flood someone's inbox
+			if ($user && service('throttler')->check('reset-' . md5($this->request->getIPAddress()), 3, MINUTE)) {
 				// Generate a secure token
 				$token = bin2hex(random_bytes(16));
 				$expiry = Time::now()->addHours(1);
@@ -49,10 +50,7 @@ class UserReset extends BaseController {
     // STEP 3: Show the "New Password" Form
     public function resetPassword($token = null) {
 		if(!$this->session->user_id){
-			$model = model(UserModel::class);
-			$user = $model->where('reset_token', $token)
-						  ->where('reset_expires >=', Time::now()->toDateTimeString())
-						  ->first();
+			$user = $this->tokenUser((string) $token);
 
 			if (!$user) {
 				session()->setFlashdata('error', 'Invalid or expired token.');
@@ -86,7 +84,7 @@ class UserReset extends BaseController {
 					 . view('templates/footer');
 			}
 
-			$user = $model->where('reset_token', $token)->first();
+			$user = $this->tokenUser((string) $token);
 
 		   if ($user) {
 				$model->update($user['id'], [
@@ -96,6 +94,8 @@ class UserReset extends BaseController {
 					// the reset link came by email, so the address is confirmed too
 					'status'        => in_array($user['status'], \App\Libraries\Signup::UNCONFIRMED, true) ? 'approved' : $user['status'],
 				]);
+				// a new password signs the app out everywhere, in case the old one was stolen
+				db_connect()->table('api_tokens')->where('user_id', $user['id'])->delete();
 
 				// --- THIS PART WAS MISSING ---
 				session()->setFlashdata('success', 'Your password has been updated. Please login.');
@@ -106,5 +106,19 @@ class UserReset extends BaseController {
 				return redirect()->to(base_url('user/login'));
 			}
 		}
+	}
+
+	/**
+	 * The account a reset link belongs to, while the link is still good. The format check matters:
+	 * where('reset_token', null) would become "IS NULL" and match every account that never asked for a reset.
+	 */
+	private function tokenUser(string $token): ?array
+	{
+		if (! preg_match('/^[a-f0-9]{32}$/', $token)) {
+			return null;
+		}
+		return model(UserModel::class)->where('reset_token', $token)
+			->where('reset_expires >=', Time::now()->toDateTimeString())
+			->first();
 	}
 }

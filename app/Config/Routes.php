@@ -74,6 +74,8 @@ $routes->post('dream/edit/(:segment)', [Dream::class, 'editSubmit'],['filter' =>
 $routes->get('admin',[User::class,'admin'],['filter' => 'auth']);
 $routes->get('admin/users',[User::class,'admin_users'],['filter' => 'auth']);
 $routes->post('admin/approve-user/(:segment)',[User::class,'admin_user_approve'],['filter' => 'auth']);
+$routes->post('admin/disable-user/(:num)',[User::class,'admin_user_disable'],['filter' => 'auth']);
+$routes->post('admin/enable-user/(:num)',[User::class,'admin_user_enable'],['filter' => 'auth']);
 
 /* cron jobs */
 $routes->cli('cron/ai-user-dream-run',[User::class,'aiUserDreamRun']);

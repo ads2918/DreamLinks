@@ -5,5 +5,9 @@ $(document).ready(function() {
 	new DataTable('#pendingUsers', {
 		responsive: true
 	});
+	if ($('#disabledUsers').length) {
+		new DataTable('#disabledUsers', {
+			responsive: true
+		});
+	}
 });
- 

@@ -39,8 +39,13 @@ class UserModel extends Model
 	
 	public function get_pending(){ 
 		return $this->where('deleted', 0)
-				->where('status','pending_approval') 
+				->whereIn('status', \App\Libraries\Signup::UNCONFIRMED)
 		->findAll();
+	}
+
+	/** Accounts an admin switched off; the deleted flag keeps them from logging in and hides their dreams. */
+	public function get_disabled(){
+		return $this->where('deleted', 1)->findAll();
 	}
  
 	public function find_usernames_like($partial_user_name,$start=0,$length=10,$column ='username',$order ='ASC'){

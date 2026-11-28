@@ -17,6 +17,13 @@ class AuthFilter implements FilterInterface
 		if (!session()->get('logged_in')) {
 			return redirect()->to('user/login'); // Redirect to login page
 		}
+
+		// an admin may have disabled (or someone deleted) the account since this session logged in
+		$user = model(\App\Models\UserModel::class)->find((int) session()->get('user_id'));
+		if (!$user || $user['deleted']) {
+			session()->destroy();
+			return redirect()->to('user/login');
+		}
 		
 		if(strstr($method,'admin')){
 			if(session()->get('role') != 'admin'){

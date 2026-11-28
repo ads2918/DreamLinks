@@ -83,7 +83,8 @@ class Filters extends BaseFilters
         ],
         'after' => [
             // 'honeypot',
-            // 'secureheaders',
+            // X-Frame-Options, nosniff and friends: stops other sites framing the delete-account page and the like
+            'secureheaders',
         ],
     ];
 
