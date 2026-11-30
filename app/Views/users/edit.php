@@ -9,26 +9,30 @@
 						<div class='text-center'><img class=' profile-image' src="<?php if($image == ''){ echo  base_url('assets/images/no-image.png'); }else{ echo  base_url('uploads/'. $image); } ?>"></div>
 						  <label for="formFile" class="form-label">Profile Image</label>
 						  <input class="form-control" type="file" name="image" id="formFile" accept="image/jpeg, image/png">
+						  <small>JPG or PNG, up to 2 MB.</small>
 						</div>
 						<div data-mdb-input-init class="form-outline mb-4" >
 							<label class="form-label" for="bio">Bio</label>
-							<textarea name="bio"  maxlength="200" minlength="1"  id="bio" class="form-control form-control-lg" /><?php if($_POST){ echo esc(set_value('bio')); }elseif(isset($bio)){ echo esc($bio); } ?></textarea>
+							<textarea name="bio"  maxlength="200" id="bio" class="form-control form-control-lg" /><?php if($_POST){ echo esc(set_value('bio')); }elseif(isset($bio)){ echo esc($bio); } ?></textarea>
+							<small>Up to 200 characters. Leave it empty if you'd rather not have one.</small>
 						</div>
 						<div data-mdb-input-init class="form-outline mb-4">
 						  <input type="text" name="username" id="form3Example1cg" value="<?php if(set_value('username')){ echo esc(set_value('username')); }elseif(isset($username)){ echo esc($username);  } ?>" class="form-control form-control-lg" />
 						  <label class="form-label" for="form3Example1cg">Username</label>
 						</div>
 						<div data-mdb-input-init class="form-outline mb-4">
-						  <input type="text" name="email" id="form3Example1cg" value="<?php if(set_value('email')){ echo esc(set_value('email')); }elseif(isset($email)){ echo esc($email);  } ?>" class="form-control form-control-lg" />
-						  <label class="form-label" for="form3Example1cg">Email</label>
+						  <input type="email" id="account-email" value="<?= esc($email ?? '') ?>" class="form-control form-control-lg" readonly />
+						  <label class="form-label" for="account-email">Email</label>
+						  <small>Your email can't be changed here. <a href="<?= site_url('contact'); ?>">Contact us</a> and we'll change it for you.</small>
 						</div>
 						<div data-mdb-input-init class="form-outline mb-4">
-						  <input type="password" name="current_password" id="form3Example4cg" value="" class="form-control form-control-lg" />
-						  <label class="form-label" for="form3Example4cg">Current password</label>
+						  <input type="password" name="current_password" id="current_password" value="" class="form-control form-control-lg" autocomplete="current-password" />
+						  <label class="form-label" for="current_password">Current password</label>
 						</div>
 						<div data-mdb-input-init class="form-outline mb-4">
-						  <input type="password" name="new_password" id="form3Example4cg" value="" class="form-control form-control-lg" />
-						  <label class="form-label" for="form3Example4cg">New password</label>
+						  <input type="password" name="new_password" id="new_password" value="" class="form-control form-control-lg" autocomplete="new-password" />
+						  <label class="form-label" for="new_password">New password</label>
+						  <small>To change your password, fill in both boxes. At least 8 characters. Leave both empty to keep your password.</small>
 						</div>
 						<div class="form-check">
 						  <input name="ai_analysis_enabled" class="form-check-input" type="checkbox" value="1" id="flexCheckChecked" <?= set_checkbox('ai_analysis_enabled', '1', $current_user['ai_analysis_enabled'] == 1) ?>>

@@ -8,7 +8,7 @@ $(document).ready(function() {
             method: "POST",
             data: {},      
             success: function(response) {
-			   bootbox.alert('Your request is now pending.');
+			   dlNotice({ title: 'Link request sent', text: 'They will see it the next time they visit. Once they accept, you can read each other\'s friends-only dreams.' });
                if(response){
 				   $link.parent().html('<i title="Link request pending" title="Link request pending" class="bi bi-clock larger-icon link-pending"></i>');
 			   }

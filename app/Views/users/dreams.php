@@ -91,7 +91,7 @@ $month = null;
 							<span class="dl-journal-res" title="Dreamers who have dreamt this too"><i class="bi bi-stars" aria-hidden="true"></i> <?= (int) $dream['resonance'] ?></span>
 						<?php endif; ?>
 						<a class="dl-icon-btn" href="<?= site_url('dream/edit/' . (int) $dream['id']); ?>" title="Edit"><i class="bi bi-pencil" aria-hidden="true"></i><span class="dl-visually-hidden">Edit <?= esc($dream['title']) ?></span></a>
-						<form method="post" action="<?= site_url('dream/delete/' . (int) $dream['id']); ?>" data-confirm="Delete “<?= esc($dream['title'], 'attr') ?>”? This can't be undone.">
+						<form method="post" action="<?= site_url('dream/delete/' . (int) $dream['id']); ?>" data-confirm="Delete “<?= esc($dream['title'], 'attr') ?>”?" data-confirm-text="It will be gone for good, along with its tags and dreamt-this-too marks." data-confirm-ok="Delete dream" data-confirm-tone="danger">
 							<?= csrf_field() ?>
 							<button class="dl-icon-btn" type="submit" title="Delete"><i class="bi bi-trash3" aria-hidden="true"></i><span class="dl-visually-hidden">Delete <?= esc($dream['title']) ?></span></button>
 						</form>

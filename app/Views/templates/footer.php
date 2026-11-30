@@ -12,7 +12,6 @@
 		<script src="<?= base_url('assets/js/popper.min.js'); ?>"></script>
 		<script src="<?= base_url('assets/js/bootstrap.min.js'); ?>"></script>
 		<script src="<?= base_url('assets/js/bootstrap-tagsinput.js'); ?>"></script>
-		<script src="<?= base_url('assets/js/bootbox.min.js'); ?>"></script>
 		<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify"></script>
 		<script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.polyfills.min.js"></script>
 		<link href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css" rel="stylesheet" type="text/css" />

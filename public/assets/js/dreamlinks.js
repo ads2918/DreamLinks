@@ -32,6 +32,71 @@
 	// legacy pages post with jQuery (DataTables, link requests)
 	if (window.jQuery) jQuery.ajaxSetup({ headers: { 'X-CSRF-TOKEN': csrfHash() } });
 
+	/* ---------- dialogs: a sticker card instead of the browser's confirm() and alert() ---------- */
+	// opts: title, text, ok (button label), cancel (label, or false for a notice), tone ('danger'), eyebrow
+	var closeOpen = null;
+	function dialog(opts) {
+		return new Promise(function (resolve) {
+			if (closeOpen) closeOpen(false);
+			var back = document.activeElement;
+			var wrap = document.createElement('div');
+			wrap.className = 'dl-modal';
+			wrap.innerHTML = '<div class="dl-modal-card dl-sticker" role="alertdialog" aria-modal="true" aria-labelledby="dl-modal-title" aria-describedby="dl-modal-text">'
+				+ '<div class="dl-eyebrow"></div><h2 id="dl-modal-title"></h2><p id="dl-modal-text"></p><div class="dl-modal-acts"></div></div>';
+			var card = wrap.firstChild;
+			card.querySelector('.dl-eyebrow').textContent = opts.eyebrow || (opts.cancel === false ? 'DreamLinks' : 'Just checking');
+			card.querySelector('h2').textContent = opts.title || '';
+			card.querySelector('p').textContent = opts.text || '';
+			if (!opts.text) card.querySelector('p').remove();
+			var acts = card.querySelector('.dl-modal-acts'), buttons = [];
+			function button(label, cls, value) {
+				var b = document.createElement('button');
+				b.type = 'button'; b.className = 'dl-btn ' + cls; b.textContent = label;
+				b.addEventListener('click', function () { close(value); });
+				acts.appendChild(b); buttons.push(b);
+				return b;
+			}
+			if (opts.cancel !== false) button(opts.cancel || 'Cancel', 'is-plain', false);
+			var ok = button(opts.ok || 'OK', opts.tone === 'danger' ? 'is-danger' : '', true);
+
+			function close(value) {
+				document.removeEventListener('keydown', key, true);
+				wrap.classList.remove('is-open');
+				setTimeout(function () { wrap.remove(); }, still ? 0 : 150);
+				closeOpen = null;
+				if (back && back.focus) back.focus();
+				resolve(value);
+			}
+			function key(e) {
+				if (e.key === 'Escape') { e.preventDefault(); close(false); }
+				// keep Tab inside the card
+				if (e.key === 'Tab') {
+					var i = buttons.indexOf(document.activeElement), n = buttons.length;
+					e.preventDefault();
+					buttons[(i + (e.shiftKey ? n - 1 : 1)) % n].focus();
+				}
+			}
+			wrap.addEventListener('click', function (e) { if (e.target === wrap) close(false); });
+			document.addEventListener('keydown', key, true);
+			closeOpen = close;
+			document.body.appendChild(wrap);
+			requestAnimationFrame(function () { wrap.classList.add('is-open'); });
+			// destructive choices start on Cancel, so a stray Enter doesn't delete anything
+			(opts.tone === 'danger' && buttons.length > 1 ? buttons[0] : ok).focus();
+		});
+	}
+	/** dlConfirm({title, text, ok, tone}).then(function (yes) { ... }) */
+	window.dlConfirm = function (opts) { return dialog(opts); };
+	/** dlNotice({title, text}) : one button, nothing to decide */
+	window.dlNotice = function (opts) { return dialog(Object.assign({ ok: 'Got it', cancel: false }, opts)); };
+	/** the same question wherever someone can be blocked (profile, link requests menu) */
+	window.dlBlockQuestion = {
+		title: 'Block this dreamer?',
+		text: 'They won\'t be able to see your dreams, find you or ask to link, and any link between you ends. We don\'t tell them.',
+		ok: 'Block',
+		tone: 'danger'
+	};
+
 	window.DreamLinks = { moonPhase: moonPhase, phaseName: phaseName, moonSVG: moonSVG, post: post };
 
 	/* ---------- code rain: always a trickle, heavy bursts every so often ---------- */
@@ -167,10 +232,23 @@
 			document.querySelectorAll('[data-dl-timezone]').forEach(function (i) { i.value = tz; });
 			document.querySelectorAll('[data-dl-timezone-label]').forEach(function (s) { s.textContent = tz; });
 		}
-		// forms that delete or cut ties ask first
+		// forms that delete or cut ties ask first:
+		// data-confirm="Title?" plus optional data-confirm-text, data-confirm-ok and data-confirm-tone="danger"
 		document.addEventListener('submit', function (e) {
-			var msg = e.target.getAttribute('data-confirm');
-			if (msg && !confirm(msg)) e.preventDefault();
+			var form = e.target, title = form.getAttribute('data-confirm');
+			if (!title || form.dlConfirmed) return;
+			e.preventDefault();
+			var submitter = e.submitter;
+			dialog({
+				title: title,
+				text: form.getAttribute('data-confirm-text'),
+				ok: form.getAttribute('data-confirm-ok') || 'Yes',
+				tone: form.getAttribute('data-confirm-tone')
+			}).then(function (yes) {
+				if (!yes) return;
+				form.dlConfirmed = true;
+				if (form.requestSubmit) form.requestSubmit(submitter && submitter.form === form ? submitter : undefined); else form.submit();
+			});
 		});
 		// "I've dreamt this too"
 		document.addEventListener('click', function (e) {

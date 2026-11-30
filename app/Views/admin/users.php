@@ -1,7 +1,16 @@
 <?php
 /** One user's Approve / Disable / Enable button; every one is a POST with a confirm prompt. */
-$button = function (string $action, array $user, string $label, string $class) {
-	return '<form class="d-inline" action="' . site_url('admin/' . $action . '-user/' . (int) $user['id']) . '" method="post" data-confirm="' . esc($label . ' ' . $user['username'] . '?', 'attr') . '">'
+$explain = [
+	'approve' => 'They can log in straight away, without clicking the confirmation email.',
+	'disable' => 'They won\'t be able to log in on the site or the app, and their profile and dreams are hidden. You can enable them again any time.',
+	'enable'  => 'They can log in again, and their profile and dreams come back.',
+];
+$button = function (string $action, array $user, string $label, string $class) use ($explain) {
+	return '<form class="d-inline" action="' . site_url('admin/' . $action . '-user/' . (int) $user['id']) . '" method="post"'
+		. ' data-confirm="' . esc($label . ' ' . $user['username'] . '?', 'attr') . '"'
+		. ' data-confirm-text="' . esc($explain[$action], 'attr') . '"'
+		. ' data-confirm-ok="' . esc($label, 'attr') . '"'
+		. ($action === 'disable' ? ' data-confirm-tone="danger"' : '') . '>'
 		. csrf_field()
 		. '<button type="submit" class="btn btn-sm ' . $class . '">' . esc($label) . '</button></form> ';
 };

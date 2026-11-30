@@ -41,10 +41,14 @@ class Account extends BaseController
 			$user = model(UserModel::class)->where('email', $email)->first();
 			if ($user) {
 				$link = site_url('account/delete/confirm/' . AccountDeletion::issueLink((int) $user['id']));
-				$this->send_email($user['email'], 'Delete your DreamLinks account',
-					'Someone asked to delete the DreamLinks account for this email address. If it was you, open this link to finish: '
-					. '<a href="' . esc($link, 'attr') . '">' . esc($link) . '</a><br><br>'
-					. 'The link works for ' . AccountDeletion::LINK_MINUTES . ' minutes. If you did not ask for this, ignore this email and nothing will change.');
+				$this->send_email($user['email'], 'Delete your DreamLinks account', view('emails/layout', [
+					'eyebrow'   => 'Delete account',
+					'heading'   => 'Leaving DreamLinks?',
+					'preheader' => 'Finish deleting your DreamLinks account.',
+					'body'      => '<p style="margin:0;">Someone asked to delete the DreamLinks account <b>' . esc($user['username']) . '</b> for this email address. If it was you, press the button to finish. Your dreams, readings, links and profile will be deleted for good.</p>',
+					'button'    => ['label' => 'Delete my account', 'url' => $link, 'tone' => 'danger'],
+					'note'      => 'The button works for ' . AccountDeletion::LINK_MINUTES . ' minutes. If you didn\'t ask for this, ignore this email and nothing changes.',
+				]));
 			}
 		}
 		// the same answer either way, so the form doesn't reveal who has an account

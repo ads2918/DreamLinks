@@ -90,7 +90,7 @@ abstract class BaseController extends Controller
 	
 	public function send_email($to,$subject,$message,$debug = 0){	
 		$email = service('email'); // Load the email service
-		$email->setFrom($this->admin_email, 'dreamlinks.com'); //
+		$email->setFrom($this->admin_email, 'DreamLinks');
 
         $email->setTo($to); // Recipient's email
         $email->setSubject($subject);

@@ -48,7 +48,7 @@ $(document).ready(function() {
 	$(document).on('click', '.delete-dream', function() { 
 		$href = $(this).attr('href');
 		$title = $(this).attr('title');
-		bootbox.confirm('<strong>Are you sure you want to delete dream?</strong><br>', function (result) {
+		dlConfirm({ title: 'Delete this dream?', text: 'It will be gone for good, along with its tags and dreamt-this-too marks.', ok: 'Delete dream', tone: 'danger' }).then(function (result) {
 			if(result){
 				$.post($href, function(data){
 					dataTableVar.ajax.reload(); //refresh datatable

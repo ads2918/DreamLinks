@@ -1,4 +1,4 @@
-// Journal: filters apply as soon as a dropdown changes, and deleting a dream asks first.
+// Journal: filters apply as soon as a dropdown changes. Deleting asks first through data-confirm (dreamlinks.js).
 (function () {
 	var form = document.querySelector('form[data-autosubmit]');
 	if (form) {
@@ -7,9 +7,4 @@
 			select.addEventListener('change', function () { form.submit(); });
 		});
 	}
-	document.querySelectorAll('form[data-confirm]').forEach(function (del) {
-		del.addEventListener('submit', function (e) {
-			if (!window.confirm(del.getAttribute('data-confirm'))) e.preventDefault();
-		});
-	});
 })();

@@ -2,7 +2,7 @@ $(document).ready(function() {
 	$('.profile-block-link').on('click', function() {
 		$link_id = $(this).attr('link_id');
 		$link = $(this);
-		bootbox.confirm('<strong>Are you sure you want to block user?</strong><br>', function (result) {
+		dlConfirm(dlBlockQuestion).then(function (result) {
 			if(result){
 				$.ajax({
 					url: "/user/block-link/"+ $link_id,
@@ -32,7 +32,7 @@ $(document).ready(function() {
             method: "POST",
             data: {},      
             success: function(response) {
-			   bootbox.alert('Your request is now pending.');
+			   dlNotice({ title: 'Link request sent', text: 'They will see it the next time they visit. Once they accept, you can read each other\'s friends-only dreams.' });
             },
             error: function(xhr, status, error) {
                 console.error("Error:", error);

@@ -1,26 +1,32 @@
-<!DOCTYPE html>
-<html>
-<head><title>Contact Us</title></head>
-<body>
-    <h2>Contact Us</h2>
+<section class="dl-auth">
+	<?= view('templates/auth-poster', [
+		'heading' => 'Say hello.',
+		'blurb'   => 'Questions, ideas, something not working, or a dream you can\'t stop thinking about. We read every message and reply by email.',
+	]) ?>
 
-    <?php if (session()->getFlashdata('status')): ?>
-        <p style="color: green;"><?= session()->getFlashdata('status') ?></p>
-    <?php endif; ?>
+	<form class="dl-auth-card dl-sticker dl-form" action="<?= site_url('contact/send'); ?>" method="post">
+		<?= csrf_field() ?>
+		<div>
+			<div class="dl-eyebrow">Contact</div>
+			<h2>Send us a note</h2>
+		</div>
 
-    <?= validation_list_errors() ?>
+		<div class="dl-field">
+			<label for="name">Your name</label>
+			<input class="dl-input" type="text" name="name" id="name" value="<?= esc(set_value('name')) ?>" maxlength="100" autocomplete="name" required>
+		</div>
 
-    <?= form_open('contact/send') ?>
-        <label>Name:</label>
-        <input type="text" required='required' class='form-control' name="name" value="<?= set_value('name') ?>"><br>
+		<div class="dl-field">
+			<label for="email">Your email</label>
+			<input class="dl-input" type="email" name="email" id="email" value="<?= esc(set_value('email')) ?>" autocomplete="email" required>
+			<p class="dl-hint">We only use it to reply to you.</p>
+		</div>
 
-        <label>Email:</label>
-        <input type="email" required='required' class='form-control' name="email" value="<?= set_value('email') ?>"><br>
+		<div class="dl-field">
+			<label for="message">Message</label>
+			<textarea class="dl-input" name="message" id="message" rows="6" maxlength="5000" required><?= esc(set_value('message')) ?></textarea>
+		</div>
 
-        <label>Message:</label>
-        <textarea class='form-control' required='required' name="message"><?= set_value('message') ?></textarea><br>
-
-        <button type="submit" class='btn'>Send</button>
-    <?= form_close() ?>
-</body>
-</html>
+		<button class="dl-btn is-block" type="submit">Send message</button>
+	</form>
+</section>

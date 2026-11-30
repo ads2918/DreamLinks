@@ -8,7 +8,8 @@ use App\Models\ResonanceModel;
 use App\Libraries\DreamSymbols;
 class Dream extends BaseController
 {
-	private const RULES = DreamModel::RULES + ['tags' => 'required'];
+	private const RULES = DreamModel::RULES + ['tags' => ['label' => 'Tags', 'rules' => 'required',
+		'errors' => ['required' => 'Add at least one tag, like ocean or flying. Separate tags with commas.']]];
 
 	public function editSubmit($id){
 	    helper('form');
@@ -23,7 +24,7 @@ class Dream extends BaseController
 
 		$tags = $this->parse_tags($data['tags']);
 		if(count($tags) > DreamModel::MAX_TAGS){
-			session()->setFlashdata('error', 'Cannot use more than 15 tags.');
+			session()->setFlashdata('error', 'Use 15 tags or fewer.');
 			return $this->edit($id,1);
 		}
 
@@ -77,7 +78,7 @@ class Dream extends BaseController
 		if($deleted){
 			session()->setFlashdata('success', 'Dream has been deleted.');
 		}else{
-			session()->setFlashdata('error', 'Dream could not be deleted.');
+			session()->setFlashdata('error', 'That dream couldn\'t be deleted. It may already be gone.');
 		}
 		return redirect()->to('user/'. $this->session->user_id .'/dreams');
 	}
@@ -104,7 +105,7 @@ class Dream extends BaseController
         }
 		$tags = $this->parse_tags($data['tags']);
 		if(count($tags) > DreamModel::MAX_TAGS){
-			session()->setFlashdata('error', 'Cannot use more than 15 tags.');
+			session()->setFlashdata('error', 'Use 15 tags or fewer.');
             return $this->add(1);
 		}
 

@@ -12,10 +12,14 @@ class DreamModel extends Model
 
 	/** Validation shared by the dream form and the app API. */
 	public const RULES = [
-		'title'  => 'required|max_length[100]|min_length[1]',
-		'full_description'  => 'required|trim|max_length[700]|min_length[1]',
-		'date'  => 'trim|required|valid_date',
-		'visibility' => 'required|in_list[public,private,friends]',
+		'title' => ['label' => 'Title', 'rules' => 'required|max_length[100]',
+			'errors' => ['required' => 'Give your dream a title, even just a word or two.']],
+		'full_description' => ['label' => 'What happened', 'rules' => 'required|trim|max_length[700]',
+			'errors' => ['required' => 'Write down what happened in the dream.']],
+		'date' => ['label' => 'The night of', 'rules' => 'trim|required|valid_date',
+			'errors' => ['required' => 'Pick the night you had the dream.', 'valid_date' => 'Pick the night you had the dream from the calendar.']],
+		'visibility' => ['label' => 'Who can see it', 'rules' => 'required|in_list[public,private,friends]',
+			'errors' => ['required' => 'Choose who can see this dream.', 'in_list' => 'Choose who can see this dream.']],
 	];
 	public const MAX_TAGS = 15;
 

@@ -488,3 +488,20 @@ footer.dl-footer a { color: var(--muted) !important; }
 	.dl-journal-actions { grid-column: 2; justify-content: flex-start; }
 	.dl-journal-select { flex: 1 1 30%; }
 }
+
+/* ---------- dialogs (dlConfirm / dlNotice in dreamlinks.js) ---------- */
+.dl-modal {
+	position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px;
+	background: rgba(38, 19, 74, .45); opacity: 0; transition: opacity .15s;
+}
+.dl-modal.is-open { opacity: 1; }
+.dl-modal-card {
+	width: 100%; max-width: 420px; padding: 26px; display: grid; gap: 12px; color: var(--ink);
+	font-family: var(--f-body); box-shadow: 8px 8px 0 var(--ink);
+	transform: translateY(10px) rotate(-1deg); transition: transform .15s;
+}
+.dl-modal.is-open .dl-modal-card { transform: none; }
+.dl-modal-card h2 { font: 400 28px/1.15 var(--f-display); margin: 0; color: var(--ink); }
+.dl-modal-card p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.dl-modal-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 10px; }
+@media (max-width: 420px) { .dl-modal-acts .dl-btn { flex: 1 1 auto; } }

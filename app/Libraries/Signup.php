@@ -24,9 +24,14 @@ class Signup
 		$email->setFrom(BaseController::ADMIN_EMAIL, 'DreamLinks');
 		$email->setTo($user['email']);
 		$email->setSubject('Confirm your DreamLinks account');
-		$email->setMessage('<h1>Welcome to DreamLinks</h1><p>Hi ' . esc($user['username']) . '. Open this link to confirm your email and start logging dreams:</p>'
-			. '<p><a href="' . esc($link, 'attr') . '">' . esc($link) . '</a></p>'
-			. '<p>The link works for two days. If you did not sign up, ignore this email and the account stays locked.</p>Sincerely,<br>DreamLinks Team');
+		$email->setMessage(view('emails/layout', [
+			'eyebrow'   => 'Almost there',
+			'heading'   => 'Welcome, ' . $user['username'] . '.',
+			'preheader' => 'One click and your dream journal is ready.',
+			'body'      => '<p style="margin:0;">One click and you\'re in. Confirm your email and your dream journal is ready to go.</p>',
+			'button'    => ['label' => 'Confirm my email', 'url' => $link],
+			'note'      => 'The button works for two days. If you didn\'t sign up for DreamLinks, ignore this email and the account stays locked.',
+		]));
 		if (! $email->send(false)) {
 			log_message('error', 'Confirmation email to user {id} failed: {debug}', ['id' => $user['id'], 'debug' => $email->printDebugger(['headers'])]);
 			return false;

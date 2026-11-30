@@ -30,10 +30,10 @@
 		<div class="dl-field">
 			<label for="password">Password</label>
 			<div class="dl-pass">
-				<input class="dl-input" type="password" name="password" id="password" minlength="8" maxlength="30" autocomplete="new-password" required>
+				<input class="dl-input" type="password" name="password" id="password" minlength="8" maxlength="72" autocomplete="new-password" required>
 				<button type="button" data-dl-reveal="password">show</button>
 			</div>
-			<p class="dl-hint">8 to 30 characters.</p>
+			<p class="dl-hint">At least 8 characters.</p>
 		</div>
 
 		<div class="dl-field">

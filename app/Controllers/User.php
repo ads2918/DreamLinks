@@ -57,11 +57,14 @@ class User extends BaseController
 			'status' => 'approved'
 		]);
 		$account = $user_model->get_record_by_id($user_to_approve); 
-		$message = '<h1>Welcome to DreamLinks</h1>
-		<p>Thank you for your intrest in dreamlinks. 
-		Your access request for user <b>'. esc($account['username']) .'</b> has been approved.
-		<a target="_blank" href="'.  site_url('/user/login') .'">Click here</a> to login.</p>Sincerely,<br>DreamLinks Team';
-		$sent = $this->send_email($account['email'],'Welcome to DreamLinks',$message,1);
+		$message = view('emails/layout', [
+			'eyebrow'   => 'You\'re in',
+			'heading'   => 'Welcome, ' . $account['username'] . '.',
+			'preheader' => 'Your DreamLinks account is ready.',
+			'body'      => '<p style="margin:0;">Your DreamLinks account is ready. Log in to start your dream journal, and link up with friends to read each other\'s dreams.</p>',
+			'button'    => ['label' => 'Log in', 'url' => site_url('user/login')],
+		]);
+		$sent = $this->send_email($account['email'],'You\'re in: welcome to DreamLinks',$message,1);
 		return redirect()->to('admin/users');
 	}
 	
@@ -130,7 +133,7 @@ class User extends BaseController
 		$data['title'] = 'My Dreams';
 		$data['error'] = $error;
 		if($user_id != $session->user_id){
-			session()->setFlashdata('error', 'You do have permissions to this page');
+			session()->setFlashdata('error', 'That page belongs to another account.');
 			return view('templates/header', $data)
 			. view('templates/footer');
 		}
@@ -480,10 +483,14 @@ class User extends BaseController
 		
         // Checks whether the submitted data passed the validation rules.
         if (! $this->validateData($data, [
-             'username'  => 'required|max_length[50]|min_length[3]|is_unique[users.username]',
-			'email'     => 'required|max_length[50]|valid_email|is_unique[users.email]',
-			'password'  => 'required|max_length[30]|min_length[8]|matches[password2]',
-			'password2' => 'required',
+			'username'  => ['label' => 'Username', 'rules' => 'required|max_length[50]|min_length[3]|is_unique[users.username]',
+				'errors' => ['is_unique' => 'That username is taken. Try another one.']],
+			'email'     => ['label' => 'Email', 'rules' => 'required|max_length[50]|valid_email|is_unique[users.email]',
+				'errors' => ['is_unique' => 'That email already has an account. Log in, or use "Forgot your password?" if you can\'t get in.']],
+			'password'  => ['label' => 'Password', 'rules' => 'required|max_length[72]|min_length[8]|matches[password2]',
+				'errors' => ['matches' => 'The two passwords don\'t match. Type the same password in both boxes.']],
+			'password2' => ['label' => 'Confirm password', 'rules' => 'required',
+				'errors' => ['required' => 'Type your password a second time in "Confirm password".']],
         ])){
             // The validation fails, so returns the form.
             return $this->register(1);
@@ -512,7 +519,12 @@ class User extends BaseController
 			'status' => 'unconfirmed',
         ]);
 		Signup::sendConfirmation(['id' => $model->getInsertID(), 'email' => $post['email'], 'username' => $post['username']]);
-		$this->send_email($this->admin_email, 'DreamLinks - new sign-up', esc($post['username']) . ' just signed up.');
+		$this->send_email($this->admin_email, 'New sign-up: ' . $post['username'], view('emails/layout', [
+			'eyebrow' => 'New sign-up',
+			'heading' => $post['username'] . ' just joined.',
+			'body'    => '<p style="margin:0;">' . esc($post['username']) . ' (<a href="mailto:' . esc($post['email'], 'attr') . '" style="color:#7a5cff;">' . esc($post['email']) . '</a>) signed up. They can log in once they confirm their email.</p>',
+			'button'  => ['label' => 'Open the admin page', 'url' => site_url('admin/users')],
+		]));
 
 		session()->setFlashdata('success', $done);
 		return redirect()->to('user/login');
@@ -567,14 +579,18 @@ class User extends BaseController
 		$session = \Config\Services::session();
 		$data = $this->request->getPost(['email', 'current_password','email','new_password','username','profile_image','bio','ai_analysis_enabled','default_dream_visibility','reminder_enabled','reminder_hour','timezone']);
 
+        // email isn't here: it can't be changed on this page (see the note on the form)
         if (!$this->validateData($data, [
-			'new_password'  => 'permit_empty|min_length[8]|max_length[30]',
-			'email'  => 'required|max_length[50]|valid_email|min_length[10]|is_unique[users.email,id,'. $session->user_id .']',
-			'username'  => 'max_length[50]|min_length[4]|is_unique[users.username,id,'. $session->user_id .']',
-			'bio' => 'max_length[200]|min_length[1]',
-			'default_dream_visibility' => 'required|in_list[private,friends,public]',
-			'reminder_hour' => 'permit_empty|integer|greater_than_equal_to[4]|less_than_equal_to[12]',
-			'image' => 'is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png]|max_size[image,100]',
+			'new_password'  => ['label' => 'New password', 'rules' => 'permit_empty|min_length[8]|max_length[72]'],
+			'username'  => ['label' => 'Username', 'rules' => 'required|max_length[50]|min_length[3]|is_unique[users.username,id,'. $session->user_id .']',
+				'errors' => ['is_unique' => 'That username is taken. Try another one.']],
+			'bio' => ['label' => 'Bio', 'rules' => 'permit_empty|max_length[200]'],
+			'default_dream_visibility' => ['label' => 'Default for new dreams', 'rules' => 'required|in_list[private,friends,public]',
+				'errors' => ['required' => 'Choose who sees your new dreams by default.']],
+			'reminder_hour' => ['label' => 'Reminder time', 'rules' => 'permit_empty|integer|greater_than_equal_to[4]|less_than_equal_to[12]',
+				'errors' => ['greater_than_equal_to' => 'Pick a reminder time from the list.', 'less_than_equal_to' => 'Pick a reminder time from the list.']],
+			'image' => ['label' => 'Profile picture', 'rules' => 'is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png]|max_size[image,2048]',
+				'errors' => ['max_size' => 'Your profile picture has to be 2 MB or smaller.']],
         ])){
 			return $this->edit(1);
 		}
@@ -584,10 +600,14 @@ class User extends BaseController
 		$model = model(UserModel::class);
 		$user = $model->get_record_by_id($session->user_id);	
 		$reset_password = 0;
-		if($data['current_password'] != '' && $data['new_password']){
+		if($data['new_password'] != '' && $data['current_password'] == ''){
+			// before, a new password without the current one was quietly ignored
+			$error = 1;
+			session()->setFlashdata('error', 'To change your password, fill in your current password too.');
+		}elseif($data['current_password'] != '' && $data['new_password']){
 			if($user && !password_verify($data['current_password'], $user['password'])) {
 				$error = 1;
-				session()->setFlashdata('error', 'Current password is invalid.'); 
+				session()->setFlashdata('error', 'Your current password isn\'t right, so your password wasn\'t changed.');
 			}else{
 				$reset_password = 1;
 			}
@@ -612,17 +632,17 @@ class User extends BaseController
 					$copy = move_uploaded_file($file_tmp_name,$upload_path . $file_name);
 					if(!$copy){
 						$error = 1;
-						session()->setFlashdata('error', 'File could not be copied to upload directory.'); 
+						session()->setFlashdata('error', 'Your picture couldn\'t be saved. Try again in a moment.'); 
 					}else{
 						$update_image = 1;
 					}
 				}else{
 					$error = 1;
-					session()->setFlashdata('error', 'File must be 2MB or under.');
+					session()->setFlashdata('error', 'Your profile picture has to be 2 MB or smaller.');
 				}
 			}else{
 				$error = 1;
-				session()->setFlashdata('error', 'File must be a jpg or png.');
+				session()->setFlashdata('error', 'Your profile picture has to be a JPG or PNG.');
 			}
 		}
 	 
@@ -680,8 +700,8 @@ class User extends BaseController
 		$model = model(UserModel::class);
 
 		$rules = [
-			'email'    => 'required|valid_email',
-			'password' => 'required',
+			'email'    => ['label' => 'Email', 'rules' => 'required|valid_email'],
+			'password' => ['label' => 'Password', 'rules' => 'required'],
 		];
 
 		if (!$this->validate($rules)) {
@@ -727,7 +747,7 @@ class User extends BaseController
 			return redirect()->to('');
 		} else {
 			// Generic error for security (don't reveal if email exists or not)
-			session()->setFlashdata('error', 'Invalid email or password.');
+			session()->setFlashdata('error', 'That email and password don\'t match. Check them, or use "Forgot your password?".');
 			return redirect()->back()->withInput();
 		}
 	}

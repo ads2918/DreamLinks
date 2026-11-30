@@ -34,15 +34,19 @@ class UserReset extends BaseController {
 				]);
 
 				// Send Email
-				$resetLink = base_url("user/reset-password/$token");
-				$message = "Click here to reset your password: <a href='$resetLink'>$resetLink</a>";
-				
-				// Use your existing send_email method
-				$this->send_email($email, 'Password Reset Request', $message, 1);
+				$message = view('emails/layout', [
+					'eyebrow'   => 'Password reset',
+					'heading'   => 'Lost the key?',
+					'preheader' => 'Choose a new password for your DreamLinks account.',
+					'body'      => '<p style="margin:0;">Someone, hopefully you, asked to reset the password for the DreamLinks account <b>' . esc($user['username']) . '</b>.</p>',
+					'button'    => ['label' => 'Choose a new password', 'url' => base_url("user/reset-password/$token")],
+					'note'      => 'The button works for one hour. If you didn\'t ask for this, ignore this email and your password stays the same.',
+				]);
+				$this->send_email($email, 'Reset your DreamLinks password', $message, 1);
 			}
 
 			// Always show success to prevent email harvesting
-			session()->setFlashdata('success', 'If that email exists, a reset link has been sent.');
+			session()->setFlashdata('success', 'If that email has an account, we\'ve sent it a reset link. It works for one hour.');
 			return redirect()->to(base_url('user/login'));
 		}
     }
@@ -53,8 +57,8 @@ class UserReset extends BaseController {
 			$user = $this->tokenUser((string) $token);
 
 			if (!$user) {
-				session()->setFlashdata('error', 'Invalid or expired token.');
-				return redirect()->to(base_url('user/login'));
+				session()->setFlashdata('error', 'That reset link has expired or was already used. Ask for a new one below.');
+				return redirect()->to(base_url('user/forgot-password'));
 			}
 
 			return view('templates/header', ['title' => 'New Password'])
@@ -70,8 +74,10 @@ class UserReset extends BaseController {
 			$model = model(UserModel::class);
 
 			$rules = [
-				'password'  => 'required|min_length[8]|matches[password2]',
-				'password2' => 'required',
+				'password'  => ['label' => 'New password', 'rules' => 'required|min_length[8]|max_length[72]|matches[password2]',
+					'errors' => ['matches' => 'The two passwords don\'t match. Type the same password in both boxes.']],
+				'password2' => ['label' => 'Confirm password', 'rules' => 'required',
+					'errors' => ['required' => 'Type your new password a second time to confirm it.']],
 			];
 
 			if (!$this->validate($rules)) {
@@ -102,8 +108,8 @@ class UserReset extends BaseController {
 				return redirect()->to(base_url('user/login')); 
 				// -----------------------------
 			} else {
-				session()->setFlashdata('error', 'Session expired or invalid user.');
-				return redirect()->to(base_url('user/login'));
+				session()->setFlashdata('error', 'That reset link has expired or was already used. Ask for a new one below.');
+				return redirect()->to(base_url('user/forgot-password'));
 			}
 		}
 	}

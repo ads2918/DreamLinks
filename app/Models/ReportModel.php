@@ -63,10 +63,16 @@ class ReportModel extends Model
 		$email->setFrom(BaseController::ADMIN_EMAIL, 'DreamLinks reports');
 		$email->setTo(BaseController::ADMIN_EMAIL);
 		$email->setSubject('Report: ' . self::REASONS[$reason]);
-		$email->setMessage(esc($reporter['username'] ?? 'Someone') . ' reported ' . $what . ' for <b>' . self::REASONS[$reason] . '</b>.'
-			. ($note !== '' ? '<br><br>Their note:<br>' . nl2br(esc($note)) : '')
-			. ($dream_id ? '<br><br>The dream:<br>' . nl2br(esc($dream['full_description'])) : '')
-			. '<br><br><a href="' . site_url('user/' . (int) $user['id']) . '">Open their profile</a>');
+		$quote = 'margin:6px 0 0;padding:12px 14px;background:#f1f3ff;border-left:4px solid #ff4f9a;border-radius:8px;';
+		$email->setMessage(view('emails/layout', [
+			'eyebrow' => 'Report',
+			'heading' => self::REASONS[$reason],
+			'body'    => '<p style="margin:0;">' . esc($reporter['username'] ?? 'Someone') . ' reported ' . $what . '.</p>'
+				. ($note !== '' ? '<p style="margin:16px 0 0;"><b>Their note</b></p><p style="' . $quote . '">' . nl2br(esc($note)) . '</p>' : '')
+				. ($dream_id ? '<p style="margin:16px 0 0;"><b>The dream</b></p><p style="' . $quote . '">' . nl2br(esc($dream['full_description'])) . '</p>' : ''),
+			'button'  => ['label' => 'Open their profile', 'url' => site_url('user/' . (int) $user['id'])],
+			'note'    => 'To stop them, disable the account on the admin page.',
+		]));
 		$email->send();
 		return null;
 	}

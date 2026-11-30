@@ -36,6 +36,13 @@ $(document).ready(function() {
     });
 	
 	$('.block-link').on('click', function() {
+		// ask first; on yes, run this same handler again with the answer remembered
+		var btn = this;
+		if (!btn.dlConfirmed) {
+			dlConfirm(dlBlockQuestion).then(function (yes) { if (yes) { btn.dlConfirmed = true; $(btn).trigger('click'); } });
+			return;
+		}
+		btn.dlConfirmed = false;
 		$link_id = $(this).attr('link_id');
 		$link = $(this);
         $.ajax({
