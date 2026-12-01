@@ -27,6 +27,18 @@
 			<textarea class="dl-input" name="message" id="message" rows="6" maxlength="5000" required><?= esc(set_value('message')) ?></textarea>
 		</div>
 
+		<div class="dl-field">
+			<label for="human"><?= esc($question) ?></label>
+			<input class="dl-input" type="text" name="human" id="human" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" required>
+			<p class="dl-hint">Keeps bots out. Answer with a number.</p>
+		</div>
+
+		<!-- People never see this; bots fill it in. -->
+		<div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+			<label for="website">Leave this empty</label>
+			<input type="text" name="website" id="website" tabindex="-1" autocomplete="off">
+		</div>
+
 		<button class="dl-btn is-block" type="submit">Send message</button>
 	</form>
 </section>
